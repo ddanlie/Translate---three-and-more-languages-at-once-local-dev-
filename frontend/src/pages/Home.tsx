@@ -7,6 +7,10 @@ import {
 import { LanguageIdentity } from "@/src/utils/local_storage/favourite_languages";
 
 import { isSameLanguage } from "@/src/utils/local_storage/favourite_languages";
+import {
+  getUsedLanguages,
+  setUsedLanguages,
+} from "@/src/utils/local_storage/used_languages";
 
 // export default function Home() {
 //   const [languages, setLanguages] = useState<Record<string, string>>({});
@@ -120,10 +124,23 @@ import QuickActivitiesPanel from "@/src/components/QuickActivitiesPanel";
 
 export default function Home() {
 
-  const [mainLanguageState, setMainLanguageState] = useState<LanguageIdentity | undefined>(undefined);
-  const [subLanguagesState, setSubLanguagesState] = useState<LanguageIdentity[]>([]);
+  const [mainLanguageState, setMainLanguageState] = useState<LanguageIdentity | undefined>(getUsedLanguages()[0]);
+  const [subLanguagesState, setSubLanguagesState] = useState<LanguageIdentity[]>(getUsedLanguages().slice(1));
   const [selectorIsOpenState, setSelectorIsOpenState] = useState<boolean>(false);
   const [selectorIntentionState, setSelectorIntentionState] = useState<"main" | "sub" | null>(null);
+
+  useEffect(() => {
+      // Keep the per-user "used languages" list in sync with the current selection,
+      // with the main language always at index 0. Always write so order changes
+      // (e.g. exchanging main/sub) persist too.
+    const current = mainLanguageState
+      ? [mainLanguageState, ...subLanguagesState]
+      : subLanguagesState;
+
+      setUsedLanguages(current);
+  }, [mainLanguageState, subLanguagesState]);
+
+
 
   const supportedLanguagesList: LanguageIdentity[] = [
     { languageCode: "es", countryCode: "es" },
