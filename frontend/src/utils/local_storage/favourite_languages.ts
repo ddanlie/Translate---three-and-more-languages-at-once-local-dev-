@@ -17,8 +17,8 @@ const getFavouriteLanguagesKey = (): string => {
   return user_id ? `favourite_languages_of_${user_id}` : "favourite_languages";
 };
 
-export const isSameLanguage = (a: LanguageIdentity, b: LanguageIdentity): boolean =>
-  a.languageCode === b.languageCode && a.countryCode === b.countryCode;
+export const isSameLanguage = (a: LanguageIdentity | undefined, b: LanguageIdentity | undefined): boolean =>
+  !!a && !!b && a.languageCode === b.languageCode && a.countryCode === b.countryCode;
 
 export const getFavouriteLanguages = (): FavouriteLanguage[] => {
   const key = getFavouriteLanguagesKey();

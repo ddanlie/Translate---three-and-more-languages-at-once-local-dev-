@@ -19,7 +19,7 @@ export default function QuickActivitiesPanel({
     onSelectMainLanguage,
     onLanguageAdd,
     onRemoveSubLanguage,
-   // onExchangeLanguageTo,
+    onExchangeLanguageTo,
 }: {
     mainLanguage: LanguageIdentity | undefined;
     subLanguages: LanguageIdentity[];
@@ -27,6 +27,7 @@ export default function QuickActivitiesPanel({
     onSelectMainLanguage: () => void;
     onLanguageAdd: () => void;
     onRemoveSubLanguage: (language: LanguageIdentity) => void;
+    onExchangeLanguageTo: (language: LanguageIdentity) => void;
 }) {
 
     const chevroneDownRotation = selectorIsOpen ? 180 : 0;
@@ -36,16 +37,16 @@ export default function QuickActivitiesPanel({
     <div className="flex w-full flex-row justify-between items-center p-[10px] min-h-[100px] bg-linen">
         <div className="flex flex-row gap-[10px] items-center">
             {/* Main language */}
-            <div className="flex items-center justify-around gap-[10px] bg-white p-[8px] rounded-[12px] hover:cursor-pointer"
+            <div className="flex items-center justify-around gap-[10px] bg-white p-[8px] rounded-[12px] hover:cursor-pointer transition-[width] duration-700 [interpolate-size:allow-keywords]"
                 style={{ border: "2px solid transparent" }} onMouseEnter={(e) => (e.currentTarget.style.borderColor = "black")} onMouseLeave={(e) => (e.currentTarget.style.borderColor = "transparent")}
                 onClick={() => {
                     onSelectMainLanguage();
                 }}
             >
-                <div className="flex items-center justify-between w-full gap-[5px] hover:cursor-pointer">
+                <div className="flex items-center w-full gap-[8px] hover:cursor-pointer">
                     <LanguageCodeBox content={mainLanguage?.languageCode || "?"} className="text-white bg-black"/>
                     <div className="flex intems-center">
-                        <h1 className="text-black text-ui-text">{mainLanguage?.languageCode ? countries_language.of(mainLanguage.languageCode) : "Select language"}</h1>
+                        <h1 className="text-black text-ui-text flex-1 truncate">{mainLanguage?.languageCode ? countries_language.of(mainLanguage.languageCode) : "Select language"}</h1>
                     </div>
                 </div>
                 <div className="flex" style={{ transform: `rotate(${chevroneDownRotation}deg)` }}>
@@ -60,7 +61,10 @@ export default function QuickActivitiesPanel({
                 {subLanguages.map((language) => (
                     <div
                         key={`${language.languageCode}-${language.countryCode || ""}`}
-                        className="flex items-center gap-[4px] bg-linen border-2 p-[5px] rounded-[12px] w-[120px]"
+                        className="flex items-center gap-[4px] bg-linen border-2 p-[5px] rounded-[12px] w-[120px] hover:cursor-pointer hover:bg-white/70"
+                        onClick={() => {
+                            onExchangeLanguageTo(language);
+                        }}
                     >
                         <LanguageCodeBox content={language.languageCode} />
                         <span className="text-black text-caption flex-1 truncate">
@@ -68,7 +72,10 @@ export default function QuickActivitiesPanel({
                         </span>
                         <button
                             className="flex items-center hover:cursor-pointer shrink-0"
-                            onClick={() => onRemoveSubLanguage(language)}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onRemoveSubLanguage(language)
+                            }}
                             aria-label={`Remove ${language.languageCode}`}
                         >
                             <XClose size={16} color="#71748A" />

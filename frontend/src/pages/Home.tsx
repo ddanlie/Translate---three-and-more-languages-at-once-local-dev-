@@ -120,7 +120,7 @@ import QuickActivitiesPanel from "@/src/components/QuickActivitiesPanel";
 
 export default function Home() {
 
-  const [mainLanguageState, setMainLanguage] = useState<LanguageIdentity | undefined>(undefined);
+  const [mainLanguageState, setMainLanguageState] = useState<LanguageIdentity | undefined>(undefined);
   const [subLanguagesState, setSubLanguagesState] = useState<LanguageIdentity[]>([]);
   const [selectorIsOpenState, setSelectorIsOpenState] = useState<boolean>(false);
   const [selectorIntentionState, setSelectorIntentionState] = useState<"main" | "sub" | null>(null);
@@ -226,6 +226,19 @@ export default function Home() {
           setSelectorIntentionState("sub"); 
         }
       }}
+      onExchangeLanguageTo={(language) => {
+        const tmp = mainLanguageState;
+        setMainLanguageState(language);
+        setSubLanguagesState((prev) => {
+          // The clicked language is now the main language, so drop it from subs.
+          const withoutClicked = prev.filter((l) => !isSameLanguage(l, language));
+          // Bring the old main back as a sub only if it isn't already present.
+          if (tmp && !withoutClicked.some((l) => isSameLanguage(l, tmp))) {
+            return [...withoutClicked, tmp];
+          }
+          return withoutClicked;
+        });
+      }}
     />
 
     {selectorIsOpenState &&
@@ -234,7 +247,7 @@ export default function Home() {
                 selectedLanguagesMask={selectedLanguagesMask}
           onSelect={(languageCode: LanguageIdentity) => {
             if (selectorIntentionState === "main") {
-              setMainLanguage(languageCode);
+              setMainLanguageState(languageCode);
               setSelectorIsOpenState(false);
             } else if (selectorIntentionState === "sub") {
               const alreadySelected = subLanguagesState.some((l) =>
