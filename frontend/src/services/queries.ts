@@ -2,12 +2,12 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import {
     service_translate_aiTranslate_async_translateTextToManylanguages,
     service_translate_aiTranslate_async_getSupportedLanguages,  
-} from "./index"
+} from "./translate/index"
 
 // Bodies types
 import {
     TranslateTextToManyLanguagesBody
-} from "./index"
+} from "./translate/index"
 
 import * as useQueryConfigPatterns from "@/src/utils/api/use_query_config_patterns.ts";
 

@@ -7,8 +7,8 @@ export default function LanguageCodeBox({ content, className }: { content: strin
     }
 
     return (
-        <div className={twMerge('size-7 rounded-lg bg-iris/30 flex justify-center items-center', className)}>
-            <p className='text-iris text-caption font-bold'>{content.slice(0, 2)}</p>
+        <div className={twMerge('size-7 rounded-lg bg-iris/30 text-iris flex justify-center items-center', className)}>
+            <p className='text-caption font-bold'>{content.slice(0, 2)}</p>
         </div>
     )
 }

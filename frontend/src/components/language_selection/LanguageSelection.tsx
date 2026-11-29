@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { LanguageIdentity } from "@/src/utils/local_storage/favourite_languages";
-import { use_service_translate_aiTranslate_async_getSupportedLanguages } from "@/src/services/translate/queries";
+import { use_service_translate_aiTranslate_async_getSupportedLanguages } from "@/src/services/queries";
 import * as useQueryConfigPatterns from "@/src/utils/api/use_query_config_patterns.ts";
 
 import { 
@@ -27,11 +27,13 @@ const isFavourite = (
 );
 
 export default function LanguageSelection({
-    supportedLanguagesList=[],
+    supportedLanguagesList=undefined,
+    selectedLanguagesMask=undefined,
     onSelect,
     onClose,
 }: { 
-    supportedLanguagesList: LanguageIdentity[];
+    supportedLanguagesList: LanguageIdentity[] | undefined;
+    selectedLanguagesMask: boolean[] | undefined;
     onSelect: (language: LanguageIdentity) => void;
     onClose: () => void;
     //supportedLanguages: Array<{ languageCode: string; countryCode: string|null|undefined;}>;
@@ -188,6 +190,10 @@ export default function LanguageSelection({
             <div className="columns-[300px] gap-[20px] w-full">
             {filteredLanguages.map((language) => {
                 const key = languageKey(language.languageCode, language.countryCode);
+                const originalIndex = supportedLanguages.findIndex((l) =>
+                    l.languageCode === language.languageCode && l.countryCode === language.countryCode
+                );
+                const isSelected = selectedLanguagesMask?.[originalIndex] ?? false;
                 return (
                 <div
                     key={key}
@@ -203,6 +209,7 @@ export default function LanguageSelection({
                         onSelect={(language: LanguageIdentity) => onSelect(language)}
                         onAddToFavourites={toggleFavourite}
                         isFavourite={isFavourite(favourites, language.languageCode, language.countryCode)}
+                        isSelected={isSelected}
                     />
                 </div>
                 );

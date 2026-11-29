@@ -1,34 +1,88 @@
 import { ScanEye } from "lucide-react"
-import { DotsVertical } from "@untitledui/icons"
-import { LanguageIdentity, getFavouriteLanguages } from "@/src/utils/local_storage/favourite_languages"
-import { useState } from "react";
+import { DotsVertical, ChevronDown, ArrowNarrowRight, XClose, Plus } from "@untitledui/icons"
+import { LanguageIdentity } from "@/src/utils/local_storage/favourite_languages"
 
-interface QuickActivitiesPanelProps {}
+import LanguageCodeBox from "@/src/components/LanguageCodeBox"; 
 
-type ActivityHandler = () => void;
+const countries_language = new Intl.DisplayNames(['en'], {
+    type: 'language'
+});
 
-const scanTextActivity: ActivityHandler = (): void => {
+const scanTextActivity = (): void => {
     console.log("Scan text activity triggered");
 };
 
-
 export default function QuickActivitiesPanel({
-   // onSelectMainLanguage,
+    mainLanguage,
+    subLanguages,
+    selectorIsOpen,
+    onSelectMainLanguage,
+    onLanguageAdd,
+    onRemoveSubLanguage,
    // onExchangeLanguageTo,
-   // onLanguageAdd,
-}: QuickActivitiesPanelProps) {
+}: {
+    mainLanguage: LanguageIdentity | undefined;
+    subLanguages: LanguageIdentity[];
+    selectorIsOpen: boolean;
+    onSelectMainLanguage: () => void;
+    onLanguageAdd: () => void;
+    onRemoveSubLanguage: (language: LanguageIdentity) => void;
+}) {
 
-    const [subLanguagesState, setFavouriteLanguagesState] = useState<LanguageIdentity[]>([]);
-    const [mainLanguageState, setMainLanguageState] = useState<LanguageIdentity | undefined>(undefined);
-
+    const chevroneDownRotation = selectorIsOpen ? 180 : 0;
 
     return (
+    <>
     <div className="flex w-full flex-row justify-between items-center p-[10px] min-h-[100px] bg-linen">
-        <div className="flex flex-row justify-between items-center">
-
+        <div className="flex flex-row gap-[10px] items-center">
+            {/* Main language */}
+            <div className="flex items-center justify-around gap-[10px] bg-white p-[8px] rounded-[12px] hover:cursor-pointer"
+                style={{ border: "2px solid transparent" }} onMouseEnter={(e) => (e.currentTarget.style.borderColor = "black")} onMouseLeave={(e) => (e.currentTarget.style.borderColor = "transparent")}
+                onClick={() => {
+                    onSelectMainLanguage();
+                }}
+            >
+                <div className="flex items-center justify-between w-full gap-[5px] hover:cursor-pointer">
+                    <LanguageCodeBox content={mainLanguage?.languageCode || "?"} className="text-white bg-black"/>
+                    <div className="flex intems-center">
+                        <h1 className="text-black text-ui-text">{mainLanguage?.languageCode ? countries_language.of(mainLanguage.languageCode) : "Select language"}</h1>
+                    </div>
+                </div>
+                <div className="flex" style={{ transform: `rotate(${chevroneDownRotation}deg)` }}>
+                    <ChevronDown size={24} className="color-black"/>
+                </div>
+            </div>
+            <div className="flex items-center">
+                <ArrowNarrowRight size={24} color="#00000080"/>
+            </div>
+            {/* Sub languages */}
+            <div className="flex items-center gap-[8px]">
+                {subLanguages.map((language) => (
+                    <div
+                        key={`${language.languageCode}-${language.countryCode || ""}`}
+                        className="flex items-center gap-[4px] bg-linen border-2 p-[5px] rounded-[12px] w-[120px]"
+                    >
+                        <LanguageCodeBox content={language.languageCode} />
+                        <span className="text-black text-caption flex-1 truncate">
+                            {countries_language.of(language.languageCode)}
+                        </span>
+                        <button
+                            className="flex items-center hover:cursor-pointer shrink-0"
+                            onClick={() => onRemoveSubLanguage(language)}
+                            aria-label={`Remove ${language.languageCode}`}
+                        >
+                            <XClose size={16} color="#71748A" />
+                        </button>
+                    </div>
+                ))}
+                <button
+                    className="flex items-center gap-[4px] bg-iris/30 p-[8px] rounded-[20px] hover:cursor-pointer hover:bg-iris/50 transition-[background-color] duration-200"
+                    onClick={onLanguageAdd}
+                >
+                    <span className="text-iris text-caption"><Plus size={16}/></span>
+                </button>
+            </div>
         </div>
-
-        {/* add button here */}
         
         <div className="flex flex-row gap-[10px]">
             <div className="flex items-center gap-[10px] rounded-[12px] bg-white p-[8px] hover:cursor-pointer" style={{ border: "2px solid transparent" }} onMouseEnter={(e) => (e.currentTarget.style.borderColor = "black")} onMouseLeave={(e) => (e.currentTarget.style.borderColor = "transparent")}>
@@ -40,10 +94,17 @@ export default function QuickActivitiesPanel({
                     <h1 className="text-black text-ui-text">Scan text</h1>
                 </button>
             </div>
-            <div className="flex items-center gap-[10px] rounded-[12px] bg-white p-[8px] hover:cursor-pointer" style={{ border: "2px solid transparent" }} onMouseEnter={(e) => (e.currentTarget.style.borderColor = "black")} onMouseLeave={(e) => (e.currentTarget.style.borderColor = "transparent")}>
+            <button className="flex items-center gap-[10px] rounded-[12px] bg-white p-[8px] hover:cursor-pointer" style={{ border: "2px solid transparent" }} onMouseEnter={(e) => (e.currentTarget.style.borderColor = "black")} onMouseLeave={(e) => (e.currentTarget.style.borderColor = "transparent")}
+                
+                onClick={() => {
+                    console.log("More options clicked");
+                }}  
+            >
+                <h1 className="text-black text-ui-text">More options</h1>
                 <DotsVertical size={24} className="color-black" />
-            </div>
+            </button>
         </div>
     </div>
+    </>
     );
 }

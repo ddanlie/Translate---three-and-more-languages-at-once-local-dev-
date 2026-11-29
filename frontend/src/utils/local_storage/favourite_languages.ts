@@ -1,3 +1,5 @@
+import { getUserInfo } from "./user";
+
 export type LanguageIdentity = {
   languageCode: string;
   countryCode: string | null | undefined;
@@ -8,14 +10,21 @@ export type FavouriteLanguage = LanguageIdentity & {
   addedAt: string;
 };
 
-const FAVOURITE_LANGUAGES_KEY = "favourite_languages";
 
-const isSameLanguage = (a: LanguageIdentity, b: LanguageIdentity): boolean =>
+
+const getFavouriteLanguagesKey = (): string => {
+  const user_id = getUserInfo()?.user_id;
+  return user_id ? `favourite_languages_of_${user_id}` : "favourite_languages";
+};
+
+export const isSameLanguage = (a: LanguageIdentity, b: LanguageIdentity): boolean =>
   a.languageCode === b.languageCode && a.countryCode === b.countryCode;
 
 export const getFavouriteLanguages = (): FavouriteLanguage[] => {
+  const key = getFavouriteLanguagesKey();
+
   try {
-    const raw = localStorage.getItem(FAVOURITE_LANGUAGES_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return [];
 
     const parsed: unknown = JSON.parse(raw);
@@ -40,8 +49,10 @@ export const getFavouriteLanguages = (): FavouriteLanguage[] => {
 };
 
 const setFavouriteLanguages = (favourites: FavouriteLanguage[]): void => {
+  const key = getFavouriteLanguagesKey();
+
   try {
-    localStorage.setItem(FAVOURITE_LANGUAGES_KEY, JSON.stringify(favourites));
+    localStorage.setItem(key, JSON.stringify(favourites));
   } catch {
     // Storage full or unavailable - callers still get the updated list.
   }

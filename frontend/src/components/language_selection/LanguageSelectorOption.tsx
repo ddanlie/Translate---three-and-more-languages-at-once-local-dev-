@@ -17,13 +17,15 @@ export default function LanguageSelection({
     countryCode, 
     onSelect, 
     onAddToFavourites,
-    isFavourite
+    isFavourite,
+    isSelected
 }: {
     languageCode: string;
     countryCode: string|null|undefined;
     onSelect: (language: LanguageIdentity) => void;
     onAddToFavourites: (languageCode: string, countryCode: string|null|undefined) => void;
-    isFavourite: boolean;        
+    isFavourite: boolean;
+    isSelected?: boolean;
 }) {
 
 
@@ -31,7 +33,7 @@ export default function LanguageSelection({
     const LanguageFlag = countryCode ? FlagIcons[`Flag${countryCode.charAt(0).toUpperCase() + countryCode.slice(1).toLowerCase()}` as keyof typeof FlagIcons] : null;
 
     const languageCodeBoxBg = isFavourite ? "bg-iris/30" : "bg-linen/30";
-    const bg = isFavourite ? "bg-linen" : "";
+    const bg = isSelected ? "bg-linen" : "";
     const bookmarkColor = isFavourite ? "#5B4BFF" : "#71748A80";
     const bookmarkFill = isFavourite ? "#5B4BFF" : "none";
     // CSS `fill` beats the icon's `fill="none"` presentation attribute, so hover can fill the outline.

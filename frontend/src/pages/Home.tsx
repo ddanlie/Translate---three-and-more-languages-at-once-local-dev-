@@ -6,6 +6,8 @@ import {
 
 import { LanguageIdentity } from "@/src/utils/local_storage/favourite_languages";
 
+import { isSameLanguage } from "@/src/utils/local_storage/favourite_languages";
+
 // export default function Home() {
 //   const [languages, setLanguages] = useState<Record<string, string>>({});
 //   const [text, setText] = useState("Hello, how are you?");
@@ -109,14 +111,50 @@ import { LanguageIdentity } from "@/src/utils/local_storage/favourite_languages"
 //     </div>
 //   );
 // }
-import TranslationsRow from "@/src/components/translation_row";
-import LanguageSelection from "@/src/components/language_selection";
+import TranslationsRow from "@/src/components/translation_row/TranslationsRow";
+import LanguageSelection from "@/src/components/language_selection/LanguageSelection";
 import SelectableTextArea from "@/src/components/SelectableTextArea";
 import QuickActivitiesPanel from "@/src/components/QuickActivitiesPanel";
 
 // import {  } from "@untitledui/icons"
 
 export default function Home() {
+
+  const [mainLanguageState, setMainLanguage] = useState<LanguageIdentity | undefined>(undefined);
+  const [subLanguagesState, setSubLanguagesState] = useState<LanguageIdentity[]>([]);
+  const [selectorIsOpenState, setSelectorIsOpenState] = useState<boolean>(false);
+  const [selectorIntentionState, setSelectorIntentionState] = useState<"main" | "sub" | null>(null);
+
+  const supportedLanguagesList: LanguageIdentity[] = [
+    { languageCode: "es", countryCode: "es" },
+    { languageCode: "fr", countryCode: "fr" },
+    { languageCode: "de", countryCode: "de" },
+    { languageCode: "it", countryCode: "it" },
+    { languageCode: "pt", countryCode: "pt" },
+    { languageCode: "ja", countryCode: "jp" },
+    { languageCode: "zh", countryCode: "cn" },
+    { languageCode: "ko", countryCode: "" },
+    { languageCode: "ru", countryCode: "ru" },
+    { languageCode: "ar", countryCode: "sa" },
+    { languageCode: "hi", countryCode: "in" },
+    { languageCode: "bn", countryCode: "bd" },
+    { languageCode: "pa", countryCode: "pk" },
+    { languageCode: "ur", countryCode: "pk" },
+    { languageCode: "fa", countryCode: "ir" },
+    { languageCode: "tr", countryCode: "" },
+    { languageCode: "vi", countryCode: "vn" },
+    { languageCode: "th", countryCode: "th" },
+    { languageCode: "id", countryCode: "id" },
+    { languageCode: "ms", countryCode: "my" },
+    { languageCode: "tl", countryCode: "ph" },
+    { languageCode: "sw", countryCode: "ke" },
+    { languageCode: "am", countryCode: "et" },
+    { languageCode: "ha", countryCode: "ng" },
+  ];
+
+  const selectedLanguagesMask = supportedLanguagesList.map((lang) =>
+    subLanguagesState.some((l) => isSameLanguage(l, lang))
+  );
 
   return <>
     <TranslationsRow
@@ -163,41 +201,61 @@ export default function Home() {
         },
       ]}
     />
-    <LanguageSelection
-        supportedLanguages={[
-          { languageCode: "es", countryCode: "es" },
-          { languageCode: "fr", countryCode: "fr" },
-          { languageCode: "de", countryCode: "de" },
-          { languageCode: "it", countryCode: "it" },
-          { languageCode: "pt", countryCode: "pt" },
-          { languageCode: "ja", countryCode: "jp" },
-          { languageCode: "zh", countryCode: "cn" },
-          { languageCode: "ko", countryCode: "" },
-          { languageCode: "ru", countryCode: "ru" },
-          { languageCode: "ar", countryCode: "sa" },
-          { languageCode: "hi", countryCode: "in" },
-          { languageCode: "bn", countryCode: "bd" },
-          { languageCode: "pa", countryCode: "pk" },
-          { languageCode: "ur", countryCode: "pk" },
-          { languageCode: "fa", countryCode: "ir" },
-          { languageCode: "tr", countryCode: "" },
-          { languageCode: "vi", countryCode: "vn" },
-          { languageCode: "th", countryCode: "th" },
-          { languageCode: "id", countryCode: "id" },
-          { languageCode: "ms", countryCode: "my" },
-          { languageCode: "tl", countryCode: "ph" },
-          { languageCode: "sw", countryCode: "ke" },
-          { languageCode: "am", countryCode: "et" },
-          { languageCode: "ha", countryCode: "ng" },
-        ]}
-        onSelect={(languageCode: LanguageIdentity) => {
-          console.log("Selected language:", languageCode);
-        }}
-        onClose={() => {
-          console.log("Language selection closed");
-        }}
+    <QuickActivitiesPanel 
+      mainLanguage={mainLanguageState}
+      subLanguages={subLanguagesState}
+      selectorIsOpen={selectorIsOpenState}
+      onRemoveSubLanguage={(language) => {
+        setSubLanguagesState((prev) => prev.filter((l) => !isSameLanguage(l, language)));
+      }}
+      onSelectMainLanguage={() => {
+        if(selectorIsOpenState && selectorIntentionState === "main") {
+          setSelectorIsOpenState(false);
+          setSelectorIntentionState(null);
+        } else {
+          setSelectorIsOpenState(true); 
+          setSelectorIntentionState("main"); 
+        }
+      }}
+      onLanguageAdd={() => {
+        if(selectorIsOpenState && selectorIntentionState === "sub") {
+          setSelectorIsOpenState(false);
+          setSelectorIntentionState(null);
+        } else {
+          setSelectorIsOpenState(true); 
+          setSelectorIntentionState("sub"); 
+        }
+      }}
     />
-    <QuickActivitiesPanel />
+
+    {selectorIsOpenState &&
+      <LanguageSelection
+                supportedLanguagesList={supportedLanguagesList}
+                selectedLanguagesMask={selectedLanguagesMask}
+          onSelect={(languageCode: LanguageIdentity) => {
+            if (selectorIntentionState === "main") {
+              setMainLanguage(languageCode);
+              setSelectorIsOpenState(false);
+            } else if (selectorIntentionState === "sub") {
+              const alreadySelected = subLanguagesState.some((l) =>
+                isSameLanguage(l, languageCode)
+              );
+              if (!alreadySelected && subLanguagesState.length >= 5) {
+                alert("You can only select up to 5 sub-languages.");
+                return;
+              }
+              setSubLanguagesState((prev) =>
+                alreadySelected
+                ? prev.filter((l) => !isSameLanguage(l, languageCode))
+                : [...prev, languageCode]
+              );
+            }
+          }}
+          onClose={() => {
+            setSelectorIsOpenState(false);
+          }}
+      />
+    }
 
     <SelectableTextArea
       fontSize="3em"
