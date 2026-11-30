@@ -23,6 +23,7 @@ export function TranslationUnit({
     tags,
     isWideBlock,
     wideblockExists,
+    textClassName,
     onClick,
     onVolumeClick
 }: {
@@ -35,6 +36,7 @@ export function TranslationUnit({
     wideblockExists: boolean;
     onClick: (wideBlockIndex: number) => void; 
     onVolumeClick: (text: string, languageCode: string, countryCode: string|null|undefined) => void
+    textClassName: string;
 }) {
     const LanguageFlag = countryCode ? FlagIcons[`Flag${countryCode.charAt(0).toUpperCase() + countryCode.slice(1).toLowerCase()}` as keyof typeof FlagIcons] : null;
    
@@ -67,14 +69,14 @@ export function TranslationUnit({
                     </div>
 
                     {/* Volume icon */}
-                    <div className="w-fit p-[8px] flex items-center rounded-[8px] bg-slate/10 cursor-pointer select-none hover:bg-slate/20 transition-[background-color,transform] duration-200 active:scale-75"
+                    <div className="group w-fit p-[8px] flex items-center rounded-[8px] cursor-pointer select-none hover:bg-slate/20 transition-[background-color,transform] duration-200 active:scale-75"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={(e) => {
                             e.stopPropagation()
                             onVolumeClick(translation, languageCode, countryCode)
                         }}
                     >
-                        <Volume2 className="w-max h-[16px] color-black fill-black"/>
+                        <Volume2 className="w-max h-[16px] color-black group-hover:fill-black"/>
                     </div>
                 </>
                 }
@@ -82,10 +84,10 @@ export function TranslationUnit({
             
             {/* Body */}
             { contentIsImportant ? (
-                <div className="flex flex-1 w-full flex-col justify-between p-[20px] overflow-hidden">
+                <div className="flex flex-1 w-full flex-col justify-between p-[20px] overflow-y-auto">
                     {/* Translation text */}
                     <div className="flex-1 overflow">
-                        <p>
+                        <p className={textClassName}>
                             {translation}
                         </p>
                     </div>

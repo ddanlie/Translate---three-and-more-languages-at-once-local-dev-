@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { TranslationUnit } from "./TranslationUnit";
 
-export default function TranslationsRow({ translations }: { 
+export default function TranslationsRow({ translations, textClassName }: { 
     translations: Array<{ languageCode: string; countryCode: string|null|undefined; translation: string; tags: string[] }>
+    textClassName: string;
 }) {
 
     const [wideBlockIndex, setWideBlockIndex] = useState<number|null>(null);
@@ -19,6 +20,7 @@ export default function TranslationsRow({ translations }: {
                     tags={translation.tags}
                     isWideBlock={wideBlockIndex === index}
                     wideblockExists={wideBlockIndex !== null}
+                    textClassName={textClassName}
                     onClick={(clickedIndex) => {setWideBlockIndex(prev => prev === index ? null : clickedIndex);}}
                     onVolumeClick={(text, languageCode, countryCode) => {}}
                 />

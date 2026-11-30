@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from "react";
 
 interface Props {
   text: string;
+  defaultValue?: string;
   onWordSelect: (word: string) => void;
   onTextChange?: (text: string) => void;
   className?: string;
   fontSize?: string;
+  maxLength?: number;
 }
 
 interface WordRange {
@@ -97,15 +99,14 @@ function findWordRange(
 
 const sharedStyles = {
   width: "100%",
-  height: "8em",
-  minHeight: "6em",
   boxSizing: "border-box" as const,
   padding: "0.75em",
-  border: "1px solid rgba(127, 127, 127, 0.35)",
-  borderRadius: "0.5em",
   background: "transparent",
   color: "inherit",
-  font: "inherit",
+  // Use the individual font-family property instead of the `font` shorthand.
+  // The shorthand resets font-size, which would override the caller's
+  // `fontSize` prop regardless of object order.
+  fontFamily: "inherit",
   lineHeight: 1.5,
   whiteSpace: "pre-wrap" as const,
   wordBreak: "normal" as const,
@@ -113,11 +114,17 @@ const sharedStyles = {
   overflow: "auto",
 };
 
+// Default layout classes used when the caller doesn't provide their own className.
+const defaultLayoutClasses =
+  "h-[8em] min-h-[6em] border border-[rgba(127,127,127,0.35)] rounded-[0.5em] resize-y";
+
 export default function SelectableTextArea({
   text,
+  defaultValue,
+  maxLength,
   onWordSelect,
   onTextChange,
-  fontSize = "1em",
+  fontSize,
   className,
 }: Props) {
   const [value, setValue] = useState(text);
@@ -157,6 +164,10 @@ export default function SelectableTextArea({
 
   const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newValue = event.target.value;
+
+    if (maxLength !== undefined && newValue.length > maxLength) {
+      return;
+    }
 
     setValue(newValue);
     onTextChange?.(newValue);
@@ -223,6 +234,11 @@ export default function SelectableTextArea({
 
   return (
     <div ref={containerRef} style={{ width: "100%" }}>
+      <style>{`
+        .selectable-textarea::placeholder {
+          color: rgba(0, 0, 0, 0.5);
+        }
+      `}</style>
       {!selectedWord ? (
         // STATE 1: Normal editable textarea
         <textarea
@@ -231,14 +247,14 @@ export default function SelectableTextArea({
           onChange={handleChange}
           onDoubleClick={handleDoubleClick}
           wrap="soft"
-          className={className}
+          className={`selectable-textarea ${className || defaultLayoutClasses}`}
           spellCheck={false}
+          placeholder={defaultValue}
           style={{
             ...sharedStyles,
-            resize: "vertical",
             display: "block",
             outline: "none",
-            fontSize: fontSize,
+            ...(fontSize ? { fontSize } : {}),
           }}
         />
       ) : (
@@ -250,14 +266,13 @@ export default function SelectableTextArea({
           tabIndex={0}
           onClick={handleSelectionAreaClick}
           onKeyDown={handleKeyDown}
-          className={className}
+          className={className || defaultLayoutClasses}
           style={{
             ...sharedStyles,
-            resize: "vertical",
             userSelect: "none",
             cursor: "text",
             outline: "none",
-            fontSize: fontSize,
+            ...(fontSize ? { fontSize } : {}),
           }}
         >
           {segments.map((segment) => {
@@ -292,7 +307,7 @@ export default function SelectableTextArea({
                   whiteSpace: "nowrap",
                   cursor: "pointer",
                   borderRadius: "5px",
-                  paddingInline: "0",
+                  paddingInline: "0px",
                   backgroundColor: isSelected
                     ? "#5B4BFF"
                     : isHovered

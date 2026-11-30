@@ -12,6 +12,8 @@ import {
   setUsedLanguages,
 } from "@/src/utils/local_storage/used_languages";
 
+import TranslationInput from "@/src/components/TranslationInput";
+
 // export default function Home() {
 //   const [languages, setLanguages] = useState<Record<string, string>>({});
 //   const [text, setText] = useState("Hello, how are you?");
@@ -122,7 +124,7 @@ import QuickActivitiesPanel from "@/src/components/QuickActivitiesPanel";
 
 // import {  } from "@untitledui/icons"
 
-export default function Home() {
+export default function Demo() {
 
   const [mainLanguageState, setMainLanguageState] = useState<LanguageIdentity | undefined>(getUsedLanguages()[0]);
   const [subLanguagesState, setSubLanguagesState] = useState<LanguageIdentity[]>(getUsedLanguages().slice(1));
@@ -174,7 +176,26 @@ export default function Home() {
   );
 
   return <>
+    <TranslationInput
+      languageCode={mainLanguageState?.languageCode || null}
+      countryCode={mainLanguageState?.countryCode || null}
+      didYouMean=""
+      onWordSelect={(word) => {
+        console.log("Selected word:", word);
+      }}
+      onTextChange={(text) => {
+        console.log("Text changed:", text);
+      }}
+      onVolumeClick={(language, text) => {
+        console.log("Volume clicked for", language, "with text:", text);
+      }}
+      onBookmarkClick={(language) => {
+        console.log("Bookmark clicked for", language);
+      }}
+      textClassName="text-body"
+    />
     <TranslationsRow
+      textClassName="text-body"
       translations={[
         {
           languageCode: "es",
@@ -203,6 +224,7 @@ export default function Home() {
       ]}
     />
     <TranslationsRow
+      textClassName="text-ui-text"
       translations={[
         {
           languageCode: "es",
@@ -288,7 +310,7 @@ export default function Home() {
     }
 
     <SelectableTextArea
-      fontSize="3em"
+      fontSize="36px"
       text="This is a sample text with some words that can be selected."
       onWordSelect={(word) => {
         console.log("Selected word:", word);
