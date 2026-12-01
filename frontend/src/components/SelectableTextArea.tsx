@@ -8,6 +8,7 @@ interface Props {
   className?: string;
   fontSize?: string;
   maxLength?: number;
+  baseHeight?: number;
 }
 
 interface WordRange {
@@ -110,7 +111,7 @@ const sharedStyles = {
   lineHeight: 1.5,
   whiteSpace: "pre-wrap" as const,
   wordBreak: "normal" as const,
-  overflowWrap: "normal" as const,
+  overflowWrap: "break-word" as const,
   overflow: "auto",
 };
 
@@ -126,6 +127,7 @@ export default function SelectableTextArea({
   onTextChange,
   fontSize,
   className,
+  baseHeight = 128,
 }: Props) {
   const [value, setValue] = useState(text);
   const [selectedWord, setSelectedWord] = useState<WordRange | null>(null);
@@ -133,6 +135,17 @@ export default function SelectableTextArea({
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Auto-grow the textarea up to 15% beyond its base height, then scroll.
+  const maxHeight = baseHeight * 1.15;
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    textarea.style.height = "auto";
+    const nextHeight = Math.min(textarea.scrollHeight, maxHeight);
+    textarea.style.height = `${nextHeight}px`;
+  }, [value, maxHeight]);
 
   // Synchronize external text changes.
   useEffect(() => {
@@ -254,6 +267,8 @@ export default function SelectableTextArea({
             ...sharedStyles,
             display: "block",
             outline: "none",
+            minHeight: `${baseHeight}px`,
+            maxHeight: `${maxHeight}px`,
             ...(fontSize ? { fontSize } : {}),
           }}
         />
@@ -269,6 +284,9 @@ export default function SelectableTextArea({
           className={className || defaultLayoutClasses}
           style={{
             ...sharedStyles,
+            overflowWrap: "anywhere",
+            maxWidth: "100%",
+            minWidth: 0,
             userSelect: "none",
             cursor: "text",
             outline: "none",
@@ -304,7 +322,8 @@ export default function SelectableTextArea({
                   setHoveredWord(null);
                 }}
                 style={{
-                  whiteSpace: "nowrap",
+                  whiteSpace: "pre-wrap",
+                  overflowWrap: "anywhere",
                   cursor: "pointer",
                   borderRadius: "5px",
                   paddingInline: "0px",

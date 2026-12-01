@@ -1,10 +1,10 @@
 import { Outlet } from "react-router";
-import Header from "./Header";
+import Header from "@/src/components/layouts/Header";
 
-export default function Layout() {
+export default function LandingLayout({routes}: {routes: {name: string, route: string}[]}) {
     return (
         <div className="flex flex-col min-h-screen">
-            <Header></Header>
+            <Header routes={routes}/>
 
             <main className="flex-1">
                 <Outlet />

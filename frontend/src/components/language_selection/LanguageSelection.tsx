@@ -161,11 +161,11 @@ export default function LanguageSelection({
 
     return <>
 
-        <div className="flex flex-col gap-[20px] w-full border-2 rounded-[20px] p-[20px]">
+        <div className="animate-language-selection-in flex flex-col gap-[20px] w-full border-2 rounded-[20px] p-[20px] bg-white">
 
             <div className="flex flex-row items-baseline justify-between">
                 <p className="text-ui-text text-slate font-bold mr-[1%]">Language Selection</p>    
-                <div className="flex items-center justify-center text-center rounded-[24px] p-[16px] bg-saffron/10 hover:bg-saffron/20 transition-[background-color] duration-200"
+                <div className="flex items-center justify-center text-center rounded-[24px] p-[16px] bg-linen hover:bg-saffron/20 transition-[background-color] duration-200"
 
                     onClick={() => {
                         onClose();

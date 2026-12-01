@@ -1,17 +1,11 @@
 import { useState } from "react";
-import Tabs from "./Tabs";
-import logo from '../assets/logo.png'
+import Tabs from "../Tabs";
+import logo from '/logo.png'
 import { useNavigate } from "react-router";
 
-export default function Header() {
+export default function Header({routes}: {routes: {name: string, route: string}[]}) {
     const [selectedTab, setSelectedTab] = useState<string>('Home');
     
-    const routes = [
-        {name: 'Home', route: "/"},
-        {name: 'Cards', route: "/cards"},
-        {name: 'History', route: "/history"},
-        {name: 'About', route: "/about"},
-    ]
 
     const navigate = useNavigate();
 
@@ -21,14 +15,14 @@ export default function Header() {
     }
 
     return (
-        <div className="w-full h-18 bg-linen border-b-gray-200 border-b flex flex-row items-center px-20 overflow-hidden">
-            <img src={logo} className="w-25"></img>
-            <h1 className="text-subhead text-ink font-bold mr-20">Thranslate</h1>
+        <div className="w-full h-[72px] bg-linen border-b-gray-200 border-b flex flex-row items-center px-20 overflow-hidden">
+                    <img src={logo} className="h-[100px] w-auto object-cover"></img>
+            <h1 className="text-subhead text-ink font-bold mr-20">TranslateThree</h1>
             <div className="flex-1 mr-10">
                 <Tabs
-                selectedTab={selectedTab}
-                tabs={routes.map((route) => route.name)}
-                onSelect={onTabChange}
+                    selectedTab={selectedTab}
+                    tabs={routes.map((route) => route.name)}
+                    onSelect={onTabChange}
                 ></Tabs>
             </div>
             <div className="size-9 min-w-9 rounded-full bg-iris/15 cursor-pointer flex items-center justify-center">

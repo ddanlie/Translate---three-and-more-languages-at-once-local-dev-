@@ -1,5 +1,6 @@
 import { ScanEye } from "lucide-react"
 import { DotsVertical, ChevronDown, ArrowNarrowRight, XClose, Plus } from "@untitledui/icons"
+import * as FlagIcons from "@untitledui/country-flags";
 import { LanguageIdentity } from "@/src/utils/local_storage/favourite_languages"
 
 import LanguageCodeBox from "@/src/components/LanguageCodeBox"; 
@@ -7,6 +8,11 @@ import LanguageCodeBox from "@/src/components/LanguageCodeBox";
 const countries_language = new Intl.DisplayNames(['en'], {
     type: 'language'
 });
+
+const resolveFlag = (countryCode: string | null | undefined) =>
+    countryCode
+        ? FlagIcons[`Flag${countryCode.charAt(0).toUpperCase() + countryCode.slice(1).toLowerCase()}` as keyof typeof FlagIcons]
+        : null;
 
 const scanTextActivity = (): void => {
     console.log("Scan text activity triggered");
@@ -44,7 +50,14 @@ export default function QuickActivitiesPanel({
                 }}
             >
                 <div className="flex items-center w-full gap-[8px] hover:cursor-pointer">
-                    <LanguageCodeBox content={mainLanguage?.languageCode || "?"} className="text-white bg-black"/>
+                    {(() => {
+                        const LanguageFlag = resolveFlag(mainLanguage?.countryCode);
+                        return LanguageFlag ? (
+                            <LanguageFlag size={30} />
+                        ) : (
+                            <LanguageCodeBox content={mainLanguage?.languageCode || "?"} className="text-white bg-black"/>
+                        );
+                    })()}
                     <div className="flex intems-center">
                         <h1 className="text-black text-ui-text flex-1 truncate">{mainLanguage?.languageCode ? countries_language.of(mainLanguage.languageCode) : "Select language"}</h1>
                     </div>
@@ -66,7 +79,14 @@ export default function QuickActivitiesPanel({
                             onExchangeLanguageTo(language);
                         }}
                     >
-                        <LanguageCodeBox content={language.languageCode} />
+                        {(() => {
+                            const LanguageFlag = resolveFlag(language.countryCode);
+                            return LanguageFlag ? (
+                                <LanguageFlag size={20} />
+                            ) : (
+                                <LanguageCodeBox content={language.languageCode} />
+                            );
+                        })()}
                         <span className="text-black text-caption flex-1 truncate">
                             {countries_language.of(language.languageCode)}
                         </span>
@@ -107,7 +127,6 @@ export default function QuickActivitiesPanel({
                     console.log("More options clicked");
                 }}  
             >
-                <h1 className="text-black text-ui-text">More options</h1>
                 <DotsVertical size={24} className="color-black" />
             </button>
         </div>

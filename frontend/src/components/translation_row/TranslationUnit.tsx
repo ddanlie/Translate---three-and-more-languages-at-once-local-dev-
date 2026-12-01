@@ -45,7 +45,7 @@ export function TranslationUnit({
     <>
         <div className={
             `relative ${isWideBlock ? "flex-[7_1_0%]" : "flex-[1_1_0%]"} 
-            min-w-[10%] h-[322px] 
+            min-w-[10%] h-full max-h-[322px] min-h-[240px]
             flex flex-col items-start rounded-[20px] overflow-hidden
             bg-white 
             border-2 
@@ -86,8 +86,8 @@ export function TranslationUnit({
             { contentIsImportant ? (
                 <div className="flex flex-1 w-full flex-col justify-between p-[20px] overflow-y-auto">
                     {/* Translation text */}
-                    <div className="flex-1 overflow">
-                        <p className={textClassName}>
+                    <div className="flex-1 overflow-y-auto" style={{ minHeight: "128px", maxHeight: "147px" }}>
+                        <p className={translation.length > 100 ? "text-caption" : textClassName}>
                             {translation}
                         </p>
                     </div>

@@ -9,7 +9,7 @@ export default function TranslationsRow({ translations, textClassName }: {
     const [wideBlockIndex, setWideBlockIndex] = useState<number|null>(null);
 
     return (
-        <div className="w-full flex flex-row gap-[10px]">
+        <div className="w-full h-full flex flex-row gap-[10px]">
             {translations.map((translation, index) => (
                 <TranslationUnit
                     key={index}

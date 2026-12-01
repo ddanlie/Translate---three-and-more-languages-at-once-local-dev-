@@ -115,7 +115,7 @@ export default function TranslationInput({
 
     return <>
         <div className="
-            min-w-[10%] h-[322px] 
+            w-full h-full max-h-[322px]
             flex flex-col items-start rounded-[20px] overflow-hidden
             bg-white 
             border-2 
@@ -145,7 +145,7 @@ export default function TranslationInput({
             </div>
 
             {/* body */}
-            <div className="flex flex-1 w-full flex-col justify-between p-[20px] overflow-y-auto">
+            <div className="flex flex-1 w-full flex-col justify-between p-[10px] overflow-y-auto">
                 {/* Input text */}
                 <SelectableTextArea
                     maxLength={MAX_CHARS}
@@ -157,7 +157,7 @@ export default function TranslationInput({
                         setCurrentTextState(truncated)
                         onTextChange(truncated)
                     }}
-                    className={twMerge("w-full h-full overflow-y-auto border-0 focus:outline-none resize-none", textClassName)}
+                    className={twMerge("w-full overflow-y-auto border-0 focus:outline-none resize-none", currentTextState.length > 100 ? "text-caption" : textClassName)}
                 />
                 {/* "did you mean" hint block */}
                 <div className="flex w-full justify-start items-center gap-[4px] hover:cursor-pointer truncate"
@@ -199,10 +199,18 @@ export default function TranslationInput({
                 </div>
 
                 <div className="flex w-fit gap-[10px] items-center justify-center">
-                    <button className="bg-linen text-slate rounded-[10px] px-[20px] py-[8px] font-semi-bold active:scale-75  transition-[background-color,transform] duration-200">
+                    <button className="bg-linen text-slate rounded-[10px] px-[20px] py-[8px] font-semi-bold active:scale-75  transition-[background-color,transform] duration-200"
+                        onClick={() => {
+                            setCurrentTextState("");
+                        }}
+                    >
                         Clear
                     </button>
-                    <button className="bg-iris text-white rounded-[12px] px-[20px] py-[12px] font-semi-bold active:scale-75  transition-[background-color,transform] duration-200">
+                    <button className="bg-iris text-white rounded-[12px] px-[20px] py-[12px] font-semi-bold active:scale-75  transition-[background-color,transform] duration-200"
+                        onClick={() => {
+                            onTextChange(currentTextState);
+                        }}
+                    >
                         Translate
                     </button>
                 </div>
