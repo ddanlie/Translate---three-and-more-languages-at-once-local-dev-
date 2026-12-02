@@ -162,6 +162,20 @@ export const onMount_instaOld_cache30min_tryhard = {
   retryDelay: 3,
 }; 
 
+export const onMount_mummy_cache1day_notry = {
+  enabled: true,
+  refetchOnMount: true,
+  refetchInterval: Infinity,
+
+  refetchOnWindowFocus: false,
+  staleTime: Infinity,
+
+  gcTime: 60000*60*24,
+
+  retry: 0,
+  retryDelay: Infinity,
+}; 
+
 //on focus
 export const onFocus_instaOld_instaForget_notry = {
   enabled: false,

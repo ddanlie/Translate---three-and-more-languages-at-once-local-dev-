@@ -1,20 +1,20 @@
-import type { AxiosRequestConfig, AxiosProgressEvent } from "axios";
+import type { AxiosResponse, AxiosRequestConfig, AxiosProgressEvent } from "axios";
 import axiosInstance from "./axios_instance";
 
 export type RequestConfig = AxiosRequestConfig;
 export type ProgressCallback = (progress: number) => void;
+export type ApiResponse<T = unknown> = AxiosResponse<T>;
 
 // GET request
 export const getData = async <T = unknown>(
   url: string,
   config: RequestConfig = {}
-): Promise<T> => {
+): Promise<ApiResponse<T>> => {
   const { params, ...axiosConfig } = config;
-  const response = await axiosInstance.get<T>(url, {
+  return axiosInstance.get<T>(url, {
     params,
     ...axiosConfig,
   });
-  return response.data;
 };
 
 // POST request
@@ -22,9 +22,8 @@ export const postData = async <T = unknown, B = unknown>(
   url: string,
   body?: B,
   config?: RequestConfig
-): Promise<T> => {
-  const { data } = await axiosInstance.post<T>(url, body, config);
-  return data;
+): Promise<ApiResponse<T>> => {
+  return axiosInstance.post<T>(url, body, config);
 };
 
 // PUT request
@@ -32,9 +31,8 @@ export const putData = async <T = unknown, B = unknown>(
   url: string,
   body?: B,
   config?: RequestConfig
-): Promise<T> => {
-  const { data } = await axiosInstance.put<T>(url, body, config);
-  return data;
+): Promise<ApiResponse<T>> => {
+  return axiosInstance.put<T>(url, body, config);
 };
 
 // PATCH request
@@ -42,18 +40,16 @@ export const patchData = async <T = unknown, B = unknown>(
   url: string,
   body?: B,
   config?: RequestConfig
-): Promise<T> => {
-  const { data } = await axiosInstance.patch<T>(url, body, config);
-  return data;
+): Promise<ApiResponse<T>> => {
+  return axiosInstance.patch<T>(url, body, config);
 };
 
 // DELETE request
 export const deleteData = async <T = unknown>(
   url: string,
   config?: RequestConfig
-): Promise<T> => {
-  const { data } = await axiosInstance.delete<T>(url, config);
-  return data;
+): Promise<ApiResponse<T>> => {
+  return axiosInstance.delete<T>(url, config);
 };
 
 // UPLOAD file(s) with multipart/form-data
@@ -91,5 +87,6 @@ export const uploadFile = async <T = unknown>(
     };
   }
 
-  return postData<T>(url, formData, config);
+  const response = await postData<T>(url, formData, config);
+  return response.data;
 };

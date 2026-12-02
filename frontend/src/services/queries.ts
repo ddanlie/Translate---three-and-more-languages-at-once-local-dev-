@@ -18,12 +18,12 @@ const queryKeys = {
     service_translate_aiTranslate_async_translateTextToManylanguages: "service_translate_aiTranslate_async_translateTextToManylanguages"
 }
 //args: config - useQueryConfig. You can use patterns 
-export const use_service_translate_aiTranslate_async_getSupportedLanguages = ({config={}}) => {
+export const use_service_translate_aiTranslate_async_getSupportedLanguages = ({ignore, config={}} : {ignore?: string, config?: any}) => {
     return useQuery({
         queryKey: [
             queryKeys.use_service_translate_aiTranslate_async_getSupportedLanguages,
         ],
-        queryFn: () => service_translate_aiTranslate_async_getSupportedLanguages(),
+        queryFn: () => service_translate_aiTranslate_async_getSupportedLanguages({ ignore }),
         ...config
     });
 };

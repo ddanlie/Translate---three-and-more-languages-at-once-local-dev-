@@ -3,6 +3,7 @@ from typing import Any, cast
 from rest_framework import routers, serializers, viewsets
 from rest_framework import serializers
 from django.conf import settings
+from threetranslate.services.ai_translation.ai_translation_service import LlamacppTranslator
 
 # Example rest serializer
 # class UserSerializer(serializers.HyperlinkedModelSerializer):
@@ -11,6 +12,8 @@ from django.conf import settings
 #         fields = ["url", "username", "email", "is_staff"]
 
 
+# Compute the accepted language codes once and reuse them in every field.
+LANGUAGE_CHOICES = [x.lower() for x in LlamacppTranslator().get_supported_languages().keys()]
 
 
 class AITranslateRequestSerializer(serializers.Serializer):
@@ -19,20 +22,17 @@ class AITranslateRequestSerializer(serializers.Serializer):
         max_length=settings.MAX_AI_TRANSLATION_TEXT_LENGTH,
         trim_whitespace=True,
     )
-    source_language = serializers.ChoiceField(choices=[])
-    target_languages = serializers.ListField(
-        child=serializers.ChoiceField(choices=[]),
+    source_language_code = serializers.ChoiceField(choices=LANGUAGE_CHOICES)
+    target_languages_codes = serializers.ListField(
+        child=serializers.ChoiceField(choices=LANGUAGE_CHOICES),
         allow_empty=False,
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # `Serializer.fields` is a `cached_property`, so type checkers cannot
-        # index it directly; cast it to a plain mapping first.
-
-        supported: list[str] = self.context.get("supported_languages", ["en"])
-        
-        fields = cast(dict[str, Any], self.fields)
-        fields["source_language"].choices = supported
-        fields["target_languages"].child.choices = supported
+class AITranslateGetSupportedLanguagesRequestSerializer(serializers.Serializer):
+    ignore = serializers.ChoiceField(
+        choices=["region", "script", "region and script"],
+        default="region and script",
+    )

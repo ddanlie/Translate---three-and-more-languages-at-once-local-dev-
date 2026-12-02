@@ -1,7 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { LanguageIdentity } from "@/src/utils/local_storage/favourite_languages";
-import { use_service_translate_aiTranslate_async_getSupportedLanguages } from "@/src/services/queries";
-import * as useQueryConfigPatterns from "@/src/utils/api/use_query_config_patterns.ts";
 
 import { 
     addFavouriteLanguage,
@@ -27,26 +25,16 @@ const isFavourite = (
 );
 
 export default function LanguageSelection({
-    supportedLanguagesList=undefined,
+    supportedLanguagesList,
     selectedLanguagesMask=undefined,
     onSelect,
     onClose,
 }: { 
-    supportedLanguagesList: LanguageIdentity[] | undefined;
+    supportedLanguagesList: LanguageIdentity[];
     selectedLanguagesMask: boolean[] | undefined;
     onSelect: (language: LanguageIdentity) => void;
     onClose: () => void;
-    //supportedLanguages: Array<{ languageCode: string; countryCode: string|null|undefined;}>;
 }) {
-
-    // Supported languages: manual OR fetched from api
-    const { data: fetchedSupportedLanguages } = use_service_translate_aiTranslate_async_getSupportedLanguages(
-        { config: useQueryConfigPatterns.manual_mummy_cache30min_notry }
-    );
-    const supportedLanguages: LanguageIdentity[] =
-        supportedLanguagesList != undefined
-            ? supportedLanguagesList
-            : (Array.isArray(fetchedSupportedLanguages) ? fetchedSupportedLanguages : []);
 
     const [favourites, setFavourites] = useState<FavouriteLanguage[]>(getFavouriteLanguages);
 
@@ -73,7 +61,7 @@ export default function LanguageSelection({
     );
 
     // Favourites first, ordered by the date they were added; everything else keeps its original order.
-    const sortedLanguages = supportedLanguages
+    const sortedLanguages = supportedLanguagesList
         .map((language, index) => ({ language, index }))
         .sort((a, b) => {
             const aAddedAt = favouriteAddedAt.get(languageKey(a.language.languageCode, a.language.countryCode));
@@ -190,7 +178,7 @@ export default function LanguageSelection({
             <div className="columns-[300px] gap-[20px] w-full">
             {filteredLanguages.map((language) => {
                 const key = languageKey(language.languageCode, language.countryCode);
-                const originalIndex = supportedLanguages.findIndex((l) =>
+                const originalIndex = supportedLanguagesList.findIndex((l) =>
                     l.languageCode === language.languageCode && l.countryCode === language.countryCode
                 );
                 const isSelected = selectedLanguagesMask?.[originalIndex] ?? false;

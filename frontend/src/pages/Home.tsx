@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import {
   service_translate_aiTranslate_async_getSupportedLanguages,
-  service_translate_aiTranslate_async_translateTextToManylanguages,
 } from "@/src/services/translate";
+import { use_service_translate_aiTranslate_async_translateTextToManylanguages } from "@/src/services/queries";
+import * as useQueryConfigPatterns from "@/src/utils/api/use_query_config_patterns.ts";
 
 import { LanguageIdentity } from "@/src/utils/local_storage/favourite_languages";
 
@@ -19,44 +20,65 @@ import SelectableTextArea from "@/src/components/SelectableTextArea";
 import QuickActivitiesPanel from "@/src/components/QuickActivitiesPanel";
 
 
-const supportedLanguagesList: LanguageIdentity[] = [
-    { languageCode: "es", countryCode: "es" },
-    { languageCode: "fr", countryCode: "fr" },
-    { languageCode: "de", countryCode: "de" },
-    { languageCode: "it", countryCode: "it" },
-    { languageCode: "pt", countryCode: "pt" },
-    { languageCode: "ja", countryCode: "jp" },
-    { languageCode: "zh", countryCode: "cn" },
-    { languageCode: "ko", countryCode: "" },
-    { languageCode: "ru", countryCode: "ru" },
-    { languageCode: "ar", countryCode: "sa" },
-    { languageCode: "hi", countryCode: "in" },
-    { languageCode: "bn", countryCode: "bd" },
-    { languageCode: "pa", countryCode: "pk" },
-    { languageCode: "ur", countryCode: "pk" },
-    { languageCode: "fa", countryCode: "ir" },
-    { languageCode: "tr", countryCode: "" },
-    { languageCode: "vi", countryCode: "vn" },
-    { languageCode: "th", countryCode: "th" },
-    { languageCode: "id", countryCode: "id" },
-    { languageCode: "ms", countryCode: "my" },
-    { languageCode: "tl", countryCode: "ph" },
-    { languageCode: "sw", countryCode: "ke" },
-    { languageCode: "am", countryCode: "et" },
-    { languageCode: "ha", countryCode: "ng" },
-  ];
+// const supportedLanguagesList: LanguageIdentity[] = [
+//     { languageCode: "es", countryCode: "es" },
+//     { languageCode: "fr", countryCode: "fr" },
+//     { languageCode: "de", countryCode: "de" },
+//     { languageCode: "it", countryCode: "it" },
+//     { languageCode: "pt", countryCode: "pt" },
+//     { languageCode: "ja", countryCode: "jp" },
+//     { languageCode: "zh", countryCode: "cn" },
+//     { languageCode: "ko", countryCode: "" },
+//     { languageCode: "ru", countryCode: "ru" },
+//     { languageCode: "ar", countryCode: "sa" },
+//     { languageCode: "hi", countryCode: "in" },
+//     { languageCode: "bn", countryCode: "bd" },
+//     { languageCode: "pa", countryCode: "pk" },
+//     { languageCode: "ur", countryCode: "pk" },
+//     { languageCode: "fa", countryCode: "ir" },
+//     { languageCode: "tr", countryCode: "" },
+//     { languageCode: "vi", countryCode: "vn" },
+//     { languageCode: "th", countryCode: "th" },
+//     { languageCode: "id", countryCode: "id" },
+//     { languageCode: "ms", countryCode: "my" },
+//     { languageCode: "tl", countryCode: "ph" },
+//     { languageCode: "sw", countryCode: "ke" },
+//     { languageCode: "am", countryCode: "et" },
+//     { languageCode: "ha", countryCode: "ng" },
+//   ];
 
 
 export default function Home() {
 
+    const [supportedLanguagesState, setSupportedLanguagesState] = useState<LanguageIdentity[]>([]);
     const [mainLanguageState, setMainLanguageState] = useState<LanguageIdentity | undefined>(getUsedLanguages()[0]);
     const [subLanguagesState, setSubLanguagesState] = useState<LanguageIdentity[]>(getUsedLanguages().slice(1));
     const [selectorIsOpenState, setSelectorIsOpenState] = useState<boolean>(false);
     const [selectorIntentionState, setSelectorIntentionState] = useState<"main" | "sub" | null>(null);
-
-    const selectedLanguagesMask = supportedLanguagesList.map((lang) =>
+    const selectedLanguagesMask = supportedLanguagesState.map((lang) =>
       subLanguagesState.some((l) => isSameLanguage(l, lang))
     );
+    const [translationRequestState, setTranslationRequestState] = useState<{ translation_request: string; status: string }>({translation_request: "", status: ""});//status: "" / "loading" / 
+
+    useEffect(() => {
+      const fetchSupportedLanguages = async () => {
+        try {
+          const response = await service_translate_aiTranslate_async_getSupportedLanguages({ ignore: "region and script" });
+          const data = response.data as Record<string, unknown>;
+          console.log(`Supported languages: ${Object.keys(data).length}`, response);
+          setSupportedLanguagesState(
+            Object.entries(data).map(([code]) => {
+              const locale = new Intl.Locale(code);
+              return { languageCode: locale.language, countryCode: locale.maximize().region?.toLowerCase() ?? null };
+            })
+          );
+        } catch (error) {
+          console.error("Error fetching supported languages:", error);
+        }
+      };
+      fetchSupportedLanguages();
+    }, []);
+
 
     useEffect(() => {
       // Keep the per-user "used languages" list in sync with the current selection,
@@ -68,6 +90,35 @@ export default function Home() {
 
         setUsedLanguages(current);
     }, [mainLanguageState, subLanguagesState]);
+
+    const { data: translationResponse, error: translationError } = use_service_translate_aiTranslate_async_translateTextToManylanguages({
+      phrase_querykey: translationRequestState.translation_request,
+      body: {
+        text: translationRequestState.translation_request,
+        sourceLanguageCode: mainLanguageState?.languageCode || "",
+        targetLanguagesCodes: subLanguagesState.map((l) => l.languageCode)
+      },
+      config: {
+        ...useQueryConfigPatterns.onMount_mummy_cache1day_notry,
+        enabled: translationRequestState.translation_request.trim() !== "",
+      }
+    });
+
+    // Map a slice of sub-languages to their translation strings.
+    // The response data is an array of strings ordered by subLanguagesState.
+    const translationsFor = (languages: LanguageIdentity[]): string[] => {
+      if (translationError) {
+        return languages.map(() => "ERROR");
+      }
+      const data = translationResponse?.data as Array<string> | undefined;
+      if (!data) {
+        return languages.map(() => "");
+      }
+      return languages.map((language) => {
+        const index = subLanguagesState.findIndex((l) => isSameLanguage(l, language));
+        return index >= 0 && index < data.length ? data[index] : "";
+      });
+    };
     
     return <>
         <div className="flex flex-col justify-start gap-[20px] p-[20px] ">
@@ -126,9 +177,7 @@ export default function Home() {
                               onWordSelect={(word) => {
                                   console.log("Selected word:", word);
                               }}
-                              onTextChange={(text) => {
-                                  console.log("Text changed:", text);
-                              }}
+                              onTextChange={(text) => {setTranslationRequestState(text);}}
                               onVolumeClick={(language, text) => {
                                   console.log("Volume clicked for", language, "with text:", text);
                               }}
@@ -138,8 +187,8 @@ export default function Home() {
                               textClassName="text-body"
                           />) : (
                           <LanguageSelection
-                                    supportedLanguagesList={supportedLanguagesList}
-                                    selectedLanguagesMask={selectedLanguagesMask}
+                              supportedLanguagesList={supportedLanguagesState}
+                              selectedLanguagesMask={selectedLanguagesMask}
                               onSelect={(languageCode: LanguageIdentity) => {
                                 if (selectorIntentionState === "main") {
                                   const oldMain = mainLanguageState;
@@ -198,10 +247,10 @@ export default function Home() {
                             <div className="flex">
                                 <TranslationsRow
                                     textClassName="text-body"
-                                    translations={subLanguagesState.slice(0, 2).map((language) => ({
+                                    translations={subLanguagesState.slice(0, 2).map((language, i) => ({
                                         languageCode: language.languageCode,
                                         countryCode: language.countryCode,
-                                        translation: "",
+                                        translation: translationsFor(subLanguagesState.slice(0, 2))[i],
                                         tags: [],
                                     }))}
                                 />
@@ -213,14 +262,15 @@ export default function Home() {
                     <div className="flex flex-col gap-[20px]">
                         {Array.from({ length: Math.max(0, Math.ceil(subLanguagesState.length / 2) - 1) }, (_, rowIndex) => {
                             const rowLanguages = subLanguagesState.slice((rowIndex + 1) * 2, (rowIndex + 1) * 2 + 2);
+                            const rowTranslations = translationsFor(rowLanguages);
                             return (
                                 <TranslationsRow
                                     key={rowIndex}
                                     textClassName="text-body"
-                                    translations={rowLanguages.map((language) => ({
+                                    translations={rowLanguages.map((language, i) => ({
                                         languageCode: language.languageCode,
                                         countryCode: language.countryCode,
-                                        translation: "",
+                                        translation: rowTranslations[i],
                                         tags: [],
                                     }))}
                                 />

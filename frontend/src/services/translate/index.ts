@@ -1,4 +1,5 @@
 import { 
+    ApiResponse,
     postData, 
     getData, 
     // patchData, 
@@ -14,15 +15,15 @@ import {
 
 export interface TranslateTextToManyLanguagesBody {
     text: string;
-    sourceLanguage: string;
-    targetLanguages: Array<string>;
+    sourceLanguageCode: string;
+    targetLanguagesCodes: Array<string>;
 }
 
-export const service_translate_aiTranslate_async_translateTextToManylanguages = async (body: TranslateTextToManyLanguagesBody): Promise<Array<string>> => {
+export const service_translate_aiTranslate_async_translateTextToManylanguages = async (body: TranslateTextToManyLanguagesBody): Promise<ApiResponse> => {
     const requestBody = {
         text: body.text,
-        source_language: body.sourceLanguage,
-        target_languages: body.targetLanguages
+        source_language: body.sourceLanguageCode,
+        target_languages: body.targetLanguagesCodes
     };
     return postData<Array<string>>(
         '/api/translate/ai_translate',
@@ -30,8 +31,9 @@ export const service_translate_aiTranslate_async_translateTextToManylanguages = 
     );
 };
 
-export const service_translate_aiTranslate_async_getSupportedLanguages = async (): Promise<Record<string, string>> => {
+export const service_translate_aiTranslate_async_getSupportedLanguages = async ({ignore="region and script"}: {ignore?: string} = {}): Promise<ApiResponse> => {
     return getData<Record<string, string>>(
-        '/api/translate/ai_translate/supported_languages'
+        '/api/translate/ai_translate/supported_languages',
+        { params: { ignore } }
     );
 };

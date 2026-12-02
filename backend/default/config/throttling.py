@@ -1,11 +1,12 @@
 from rest_framework.throttling import AnonRateThrottle as DRFAnonRateThrottle
+from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.throttling import UserRateThrottle as DRFUserRateThrottle
 
 
 _UNIT_SECONDS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
 
 
-class RateMixin:
+class RateMixin(SimpleRateThrottle):
     """Adds support for arbitrary windows in rate strings, e.g. "1/3s" or "2/5m".
 
     DRF's own parser only understands a single unit character

@@ -1,0 +1,61 @@
+{{ bos_token }}
+{%- if (messages[0]['role'] != 'user') -%}
+    {{ raise_exception("Conversations must start with a user prompt.") }}
+{%- endif -%}
+{%- for message in messages -%}
+    {%- if (message['role'] == 'user') != (loop.index0 % 2 == 0) -%}
+        {{ raise_exception("Conversation roles must alternate user/assistant/user/assistant/...") }}
+    {%- endif -%}
+    {%- if (message['role'] == 'assistant') -%}
+        {%- if message['content'] is none or message['content'] is not string -%}
+            {{ raise_exception("Assistant role must provide content as a string") }}
+        {%- endif -%}
+        {{ '<｜hy_Assistant｜>' + message["content"] | trim + '<｜hy_place▁holder▁no▁2｜>' }}
+    {%- elif (message['role'] == 'user') -%}
+        {#- Accept both a plain string and the typed content-part list used by the API. -#}
+        {%- if message['content'] is string -%}
+            {%- set content = {'type': 'text', 'text': message['content']} -%}
+        {%- elif message['content'] is iterable and message['content'] | length == 1 -%}
+            {%- set content = message['content'][0] -%}
+        {%- else -%}
+            {{ raise_exception(
+                "User role must provide `content` as a string or an iterable with exactly one item. That item " +
+                "must be a `mapping(type:'text', source_language:string, target_language:string, text:string)`."
+            ) }}
+        {%- endif -%}
+        {#- llama.cpp drops unknown keys from content parts, so the language names may arrive
+            as top-level chat_template_kwargs instead; prefer those when present. -#}
+        {%- set source_language = (source_language if source_language is defined
+                                   else content.get("source_language")) -%}
+        {%- set target_language = (target_language if target_language is defined
+                                   else content.get("target_language")) -%}
+        {{ '<｜hy_User｜>' }}
+        {%- if content["type"] == 'text' -%}
+            {%- if source_language -%}
+                {{
+                    'You are a professional ' + source_language + ' to ' + target_language + ' translator. Your ' +
+                    'goal is to accurately convey the meaning and nuances of the original ' + source_language +
+                    ' text while adhering to ' + target_language + ' grammar, vocabulary, and cultural ' +
+                    'sensitivities.\nProduce only the ' + target_language + ' translation, without any additional ' +
+                    'explanations or commentary. Please translate the following ' + source_language + ' text into ' +
+                    target_language + ':\n\n\n' + content["text"] | trim
+                }}
+            {%- else -%}
+                {{
+                    'You are a professional translator. Your goal is to accurately convey the meaning and nuances ' +
+                    'of the original text while adhering to ' + target_language + ' grammar, vocabulary, and ' +
+                    'cultural sensitivities.\nProduce only the ' + target_language + ' translation, without any ' +
+                    'additional explanations or commentary. Please translate the following text into ' +
+                    target_language + ':\n\n\n' + content["text"] | trim
+                }}
+            {%- endif -%}
+        {%- else -%}
+            {{ raise_exception("User role `content` can only contain `text` data.") }}
+        {%- endif -%}
+    {%- else -%}
+        {{ raise_exception("Conversations must only contain user or assistant roles.") }}
+    {%- endif -%}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+    {{ '<｜hy_Assistant｜>' }}
+{%- endif -%}
